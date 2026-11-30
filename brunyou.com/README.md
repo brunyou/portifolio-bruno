@@ -39,20 +39,40 @@ Cole o conteúdo de `brunyou-deploy` (a chave privada) no secret `VPS_SSH_KEY`.
 
 ## Primeira instalação na VPS (uma vez só)
 
-1. **DNS:** registros A para `@` e `www` apontando para o IP da VPS. Se a VPS tiver IPv6, crie também os registros AAAA.
-2. Na VPS, como root, com este repositório clonado ou só a pasta `brunyou.com/` enviada por `scp`:
+A VPS já tem Nginx com o Agendarium. O instalador foi feito para não derrubar nada:
+
+- não edita arquivos de outros sites; só cria `sites-available/brunyou.com` e o link em `sites-enabled`;
+- testa a configuração nova numa **cópia** de `/etc/nginx` antes de tocar no Nginx real;
+- faz backup completo de `/etc/nginx` em `/root/brunyou-nginx-backups/`;
+- usa `reload`, que troca a configuração sem derrubar conexões, nunca `restart` nem `stop`;
+- mede como cada site existente (ex.: `agendarium.brunyou.com`) responde antes e depois do reload e do Certbot. Se algum piorar, restaura o backup e recarrega sozinho;
+- para sem mudar nada se outro site já responder por `brunyou.com` ou `www.brunyou.com`, ou se o Nginx atual já estiver com erro.
+
+1. **DNS:** registros A para `@` e `www` apontando para o IP da VPS. Se a VPS tiver IPv6, crie também os AAAA.
+2. Na VPS, baixe esta pasta e **primeiro só verifique**. Esse passo não muda nada no servidor:
 
    ```bash
-   sudo EMAIL=seu@email.com bash brunyou.com/deploy/instalar-na-vps.sh
+   git clone --depth 1 https://github.com/brunyou/portifolio-bruno.git /tmp/pb
+   sudo bash /tmp/pb/brunyou.com/deploy/instalar-na-vps.sh --verificar
    ```
 
-   O instalador:
-   - para sem mexer em nada se já existir outro site do Nginx respondendo por brunyou.com;
-   - cria `/var/www/brunyou.com` para o usuário `deploy`;
-   - instala o site no Nginx e só recarrega depois que `nginx -t` passa; se o teste falhar, volta ao estado anterior;
-   - se o DNS já apontar para a VPS, ativa o HTTPS com o Certbot.
+   Ele mostra os sites que vai proteger e o resultado do teste na cópia.
+3. Se estiver tudo ok, instale:
 
-Depois disso, cada push na `main` publica sozinho.
+   ```bash
+   sudo EMAIL=seu@email.com bash /tmp/pb/brunyou.com/deploy/instalar-na-vps.sh
+   ```
+
+   Para deixar o HTTPS para depois, use `SEM_CERTBOT=1`. Se o DNS ainda não apontar para a VPS, o instalador mostra o comando do Certbot para rodar depois.
+
+Para desfazer manualmente:
+
+```bash
+sudo rm /etc/nginx/sites-enabled/brunyou.com /etc/nginx/sites-available/brunyou.com
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Depois da instalação, cada push na `main` publica sozinho. O deploy só troca arquivos em `/var/www/brunyou.com` e nunca mexe no Nginx.
 
 ## Publicação manual
 
