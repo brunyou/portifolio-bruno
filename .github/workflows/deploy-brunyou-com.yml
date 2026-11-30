@@ -24,21 +24,25 @@ jobs:
       - name: Conferir arquivos e scripts
         run: |
           python3 brunyou.com/deploy/verificar.py
+          python3 -m py_compile brunyou.com/deploy/instalar-na-vps.py
           bash -n brunyou.com/deploy/instalar-na-vps.sh
           bash -n brunyou.com/deploy/publicar.sh
-      - name: Testar o instalador num Nginx com outro site já no ar
+      - name: Testar o instalador numa réplica do Nginx da VPS
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null
-          sudo mkdir -p /var/www/vizinho && echo vizinho | sudo tee /var/www/vizinho/index.html >/dev/null
-          printf 'server { listen 80; server_name agendarium.brunyou.com; root /var/www/vizinho; }\n' | sudo tee /etc/nginx/sites-available/vizinho >/dev/null
-          sudo ln -sfn /etc/nginx/sites-available/vizinho /etc/nginx/sites-enabled/vizinho
-          sudo nginx -t && sudo systemctl reload nginx
-          antes=$(sudo tar -cf - -C /etc nginx | md5sum)
-          sudo DONO=runner bash brunyou.com/deploy/instalar-na-vps.sh --verificar
-          test "$antes" = "$(sudo tar -cf - -C /etc nginx | md5sum)" || { echo "--verificar alterou /etc/nginx"; exit 1; }
-          sudo DONO=runner SEM_CERTBOT=1 bash brunyou.com/deploy/instalar-na-vps.sh
-          test "$(curl -s -H 'Host: agendarium.brunyou.com' http://127.0.0.1/)" = vizinho
-          curl -s -H 'Host: brunyou.com' http://127.0.0.1/ | grep -q '<title>brunyou'
+          sudo CI=true bash brunyou.com/deploy/teste/replica-vps.sh
+          conteudo() { sudo sh -c 'cd /etc/nginx && find . -type f -print0 | sort -z | xargs -0 md5sum' | md5sum; }
+          antes=$(conteudo)
+          sudo DONO=runner python3 brunyou.com/deploy/instalar-na-vps.py --verificar
+          test "$antes" = "$(conteudo)" || { echo "--verificar alterou /etc/nginx"; exit 1; }
+          sudo DONO=runner python3 brunyou.com/deploy/instalar-na-vps.py
+          sudo DONO=runner python3 brunyou.com/deploy/instalar-na-vps.py
+          https() { curl --noproxy '*' -sk -o /dev/null -w '%{http_code}' --resolve "$1:443:127.0.0.1" "https://$1$2"; }
+          curl --noproxy '*' -sk --resolve brunyou.com:443:127.0.0.1 https://brunyou.com/ | grep -q '<title>brunyou'
+          test "$(https match-it.brunyou.com /)" = 404
+          test "$(https brunyou.com /smartbpo-preview/)" = 200
+          test "$(https brunyou.com /match-it/)" = 200
+          test "$(https agendarium.brunyou.com /)" = 200
 
   publicar:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -77,11 +81,11 @@ jobs:
           alvo="${VPS_USER:-deploy}@$VPS_HOST"
           porta="${VPS_PORT:-22}"
           versao="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
-          echo "$GITHUB_SHA" > brunyou.com/public/REVISION
+          echo "$GITHUB_SHA" > brunyou.com/public/brunyou-site/REVISION
 
           ssh -p "$porta" "$alvo" "test -d $BASE/releases -a -w $BASE/releases" || {
             echo "A VPS ainda não tem $BASE/releases com permissão de escrita."
-            echo "Rode uma vez, como root na VPS: sudo bash brunyou.com/deploy/instalar-na-vps.sh"
+            echo "Rode uma vez, como root na VPS: sudo python3 brunyou.com/deploy/instalar-na-vps.py --verificar e depois sem --verificar"
             exit 1
           }
           anterior=$(ssh -p "$porta" "$alvo" "readlink -f $BASE/current 2>/dev/null || true")
@@ -99,7 +103,7 @@ jobs:
       - name: Conferir o site no ar
         run: |
           for i in 1 2 3 4 5; do
-            no_ar=$(curl -fsS --max-time 10 "https://brunyou.com/REVISION?t=$(date +%s)" || true)
+            no_ar=$(curl -fsS --max-time 10 "https://brunyou.com/brunyou-site/REVISION?t=$(date +%s)" || true)
             if [ "$no_ar" = "$GITHUB_SHA" ]; then echo "https://brunyou.com está na versão $GITHUB_SHA"; exit 0; fi
             sleep 3
           done
