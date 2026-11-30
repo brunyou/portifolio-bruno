@@ -22,6 +22,7 @@ DISPONIVEL=/etc/nginx/sites-available/brunyou.com
 ATIVO=/etc/nginx/sites-enabled/brunyou.com
 DONO=${DONO:-deploy}
 BACKUPS=/root/brunyou-nginx-backups
+MARCA='# brunyou-landing: gerenciado por'
 SO_VERIFICAR=0; [ "${1:-}" = "--verificar" ] && SO_VERIFICAR=1
 
 falhar() { echo; echo "ERRO: $*" >&2; exit 1; }
@@ -42,10 +43,22 @@ grep -qE '^[[:space:]]*include[[:space:]]+/etc/nginx/sites-enabled/\*' /etc/ngin
   || falhar "o nginx.conf não inclui /etc/nginx/sites-enabled/*. Me avise para adaptar; nada foi alterado."
 echo "Nginx ok e carregando sites-enabled."
 
+# Um arquivo chamado brunyou.com que não foi criado por este instalador é de outra pessoa: não sobrescrever.
+for f in "$DISPONIVEL" "$ATIVO"; do
+  if [ -e "$f" ] && ! grep -q "^$MARCA" "$f" 2>/dev/null; then
+    falhar "$f já existe e não foi criado por este instalador. Não vou sobrescrever; nada foi alterado."
+  fi
+done
+# Arquivos ativos criados por este instalador (ficam fora da lista de vizinhos).
+NOSSOS=""
+for f in /etc/nginx/sites-enabled/* /etc/nginx/conf.d/*.conf; do
+  [ -f "$f" ] && grep -q "^$MARCA" "$f" && NOSSOS="$NOSSOS $f"
+done
+
 # Outros server_name ativos, exceto o nosso.
-mapfile -t VIZINHOS < <(nginx -T 2>/dev/null | awk '
+mapfile -t VIZINHOS < <(nginx -T 2>/dev/null | awk -v nossos="$NOSSOS" '
   /^# configuration file / { arq=$4; sub(":$","",arq); next }
-  arq ~ /sites-(available|enabled)\/brunyou\.com$/ { next }
+  index(" " nossos " ", " " arq " ") { next }
   { linha=$0; sub(/#.*/,"",linha)
     while (match(linha, /server_name[ \t]+[^;]*;/)) {
       nomes=substr(linha, RSTART+11, RLENGTH-12); linha=substr(linha, RSTART+RLENGTH)
