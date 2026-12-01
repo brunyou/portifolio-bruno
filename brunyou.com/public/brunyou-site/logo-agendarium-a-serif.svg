@@ -1,0 +1,18 @@
+<svg width="512" height="560" viewBox="0 0 512 560" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title">
+  <title id="title">Monograma A do Agendarium</title>
+  <defs>
+    <linearGradient id="right-leg" x1="420" y1="536" x2="262" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1769FF"/>
+      <stop offset="0.48" stop-color="#0D45B5"/>
+      <stop offset="1" stop-color="#09245C"/>
+    </linearGradient>
+    <linearGradient id="bridge" x1="142" y1="0" x2="370" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#09245C"/>
+      <stop offset="0.58" stop-color="#0C3FAD"/>
+      <stop offset="1" stop-color="#1059DF"/>
+    </linearGradient>
+  </defs>
+  <path d="M252 30H276L157 466C147 504 155 521 189 526V542H20V526C52 522 64 505 74 474L230 30H252Z" fill="#09245C"/>
+  <path d="M248 30H286L443 474C454 506 467 522 497 526V542H331V526C365 522 371 504 361 470L248 108V30Z" fill="url(#right-leg)"/>
+  <path d="M142 389C205 333 298 333 370 394" stroke="url(#bridge)" stroke-width="20" stroke-linecap="butt"/>
+</svg>

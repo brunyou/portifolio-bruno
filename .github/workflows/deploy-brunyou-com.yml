@@ -1,0 +1,114 @@
+name: Publicar brunyou.com
+
+on:
+  push:
+    branches: [main]
+    paths: ['brunyou.com/**', '.github/workflows/deploy-brunyou-com.yml']
+  pull_request:
+    branches: [main]
+    paths: ['brunyou.com/**', '.github/workflows/deploy-brunyou-com.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brunyou-com-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: Conferir arquivos e scripts
+        run: |
+          python3 brunyou.com/deploy/verificar.py
+          python3 -m py_compile brunyou.com/deploy/instalar-na-vps.py
+          bash -n brunyou.com/deploy/instalar-na-vps.sh
+          bash -n brunyou.com/deploy/publicar.sh
+      - name: Testar o instalador numa réplica do Nginx da VPS
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nginx >/dev/null
+          sudo CI=true bash brunyou.com/deploy/teste/replica-vps.sh
+          conteudo() { sudo sh -c 'cd /etc/nginx && find . -type f -print0 | sort -z | xargs -0 md5sum' | md5sum; }
+          antes=$(conteudo)
+          sudo DONO=runner python3 brunyou.com/deploy/instalar-na-vps.py --verificar
+          test "$antes" = "$(conteudo)" || { echo "--verificar alterou /etc/nginx"; exit 1; }
+          sudo DONO=runner python3 brunyou.com/deploy/instalar-na-vps.py
+          sudo DONO=runner python3 brunyou.com/deploy/instalar-na-vps.py
+          https() { curl --noproxy '*' -sk -o /dev/null -w '%{http_code}' --resolve "$1:443:127.0.0.1" "https://$1$2"; }
+          curl --noproxy '*' -sk --resolve brunyou.com:443:127.0.0.1 https://brunyou.com/ | grep -q '<title>brunyou'
+          test "$(https match-it.brunyou.com /)" = 404
+          test "$(https brunyou.com /smartbpo-preview/)" = 200
+          test "$(https brunyou.com /match-it/)" = 200
+          test "$(https agendarium.brunyou.com /)" = 200
+
+  publicar:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verificar
+    runs-on: ubuntu-24.04
+    environment:
+      name: producao
+      url: https://brunyou.com
+    concurrency:
+      group: brunyou-com-producao
+      cancel-in-progress: false
+    env:
+      BASE: /var/www/brunyou.com
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configurar SSH
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$VPS_HOST" || { echo "Falta o secret VPS_HOST"; exit 1; }
+          test -n "$VPS_SSH_KEY" || { echo "Falta o secret VPS_SSH_KEY"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p "${VPS_PORT:-22}" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+      - name: Enviar e ativar a versão
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_PORT: ${{ secrets.VPS_PORT }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -euo pipefail
+          alvo="${VPS_USER:-deploy}@$VPS_HOST"
+          porta="${VPS_PORT:-22}"
+          versao="$(date -u +%Y%m%d-%H%M%S)-${GITHUB_SHA::7}"
+          echo "$GITHUB_SHA" > brunyou.com/public/brunyou-site/REVISION
+
+          ssh -p "$porta" "$alvo" "test -d $BASE/releases -a -w $BASE/releases" || {
+            echo "A VPS ainda não tem $BASE/releases com permissão de escrita."
+            echo "Rode uma vez, como root na VPS: sudo python3 brunyou.com/deploy/instalar-na-vps.py --verificar e depois sem --verificar"
+            exit 1
+          }
+          anterior=$(ssh -p "$porta" "$alvo" "readlink -f $BASE/current 2>/dev/null || true")
+          link=(); [ -n "$anterior" ] && link=(--link-dest="$anterior")
+          rsync -rltz --delete --chmod=D755,F644 "${link[@]}" -e "ssh -p $porta" \
+            brunyou.com/public/ "$alvo:$BASE/releases/.envio-$versao/"
+
+          ssh -p "$porta" "$alvo" "set -e
+            cd $BASE/releases
+            test -f .envio-$versao/index.html
+            mv .envio-$versao $versao
+            ln -sfn $BASE/releases/$versao $BASE/.novo && mv -Tf $BASE/.novo $BASE/current
+            ls -1 | grep -v '^\.' | sort | head -n -5 | xargs -r rm -rf
+            echo \"No ar: \$(readlink -f $BASE/current)\""
+      - name: Conferir o site no ar
+        run: |
+          for i in 1 2 3 4 5; do
+            no_ar=$(curl -fsS --max-time 10 "https://brunyou.com/brunyou-site/REVISION?t=$(date +%s)" || true)
+            if [ "$no_ar" = "$GITHUB_SHA" ]; then echo "https://brunyou.com está na versão $GITHUB_SHA"; exit 0; fi
+            sleep 3
+          done
+          if [ -z "$no_ar" ]; then
+            echo "::warning::A versão foi ativada na VPS, mas https://brunyou.com não respondeu. Confira o DNS e o HTTPS (certbot)."
+          else
+            echo "::error::https://brunyou.com respondeu a versão '$no_ar', esperado $GITHUB_SHA."; exit 1
+          fi

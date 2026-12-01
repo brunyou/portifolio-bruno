@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>brunyou · Agendarium e Match It</title>
+<meta name="description" content="A brunyou cria apps para rotinas reais: o Agendarium organiza quem atende com hora marcada; o Match It junta quem quer jogar.">
+<link rel="canonical" href="https://brunyou.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://brunyou.com/">
+<meta property="og:title" content="brunyou · Agendarium e Match It">
+<meta property="og:description" content="Um estúdio, dois ritmos: a hora marcada e a hora do jogo.">
+<meta property="og:image" content="https://brunyou.com/brunyou-site/og.jpg">
+<meta property="og:locale" content="pt_BR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0B1730">
+<link rel="icon" href="brunyou-site/favicon.ico" sizes="32x32">
+<link rel="icon" href="brunyou-site/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="brunyou-site/apple-touch-icon.png">
+<style>
+/*
+VOICE: um estúdio apresentando dois filhos com temperamentos opostos; calmo de um lado, elétrico do outro.
+IDEA: o cartaz de "versus": uma costura diagonal divide a página, cada lado com a própria marca, tipo e cor.
+PICTURE: dois celulares 3D se encarando na costura; abaixo, a agenda no computador e um leque de telas do Match It.
+COLOUR and TYPE: Agendarium = branco/azul #1769ff/navy #071d49, Playfair + DM Sans. Match It = navy #0B1730, azul #009DFF, rosa #EC389B (cores do app e do logo real), Archivo itálico largo + Inter.
+LAYOUT: herói meio a meio; tabela lado a lado; seção de cada produto em sua cor; fechamento dividido; rodapé neutro.
+*/
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(brunyou-site/fonts/dm-sans-latin.woff2) format("woff2")}
+@font-face{font-family:"Playfair Display";font-weight:400 900;font-display:swap;src:url(brunyou-site/fonts/playfair-display-latin.woff2) format("woff2")}
+@font-face{font-family:Archivo;font-style:italic;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(brunyou-site/fonts/archivo-wdth-italic.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(brunyou-site/fonts/inter.woff2) format("woff2")}
+:root{color-scheme:light;--a-navy:#071d49;--a-ink:#0b2860;--a-blue:#1769ff;--a-muted:#596b86;--a-line:#dbe5f4;--m-navy:#0B1730;--m-navy2:#13244A;--m-blue:#009DFF;--m-pink:#EC389B;--m-yellow:#FFD23F;--m-muted:#A9BAD6;--neutral:#0f1626}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;font:16px/1.6 "DM Sans",Arial,sans-serif;color:var(--neutral);background:#fff;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+img,svg{display:block}
+:focus-visible{outline:3px solid var(--a-blue);outline-offset:4px}
+.wrap{width:min(1240px,100% - 48px);margin-inline:auto}
+.serif{font-family:"Playfair Display",Georgia,serif}
+.punch{font-family:Archivo,"Arial Black",sans-serif;font-style:italic;font-weight:900;font-stretch:112%;letter-spacing:-.01em}
+
+/* nav */
+.nav{position:absolute;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:20px;height:84px;padding-inline:max(24px,calc((100% - 1240px)/2))}
+.wordmark{display:inline-flex;align-items:baseline;font-size:27px;line-height:1;letter-spacing:-.03em}
+.wordmark .b1{font-family:"Playfair Display",serif;font-weight:600;color:var(--a-navy)}
+.wordmark .b2{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;color:#fff;background:var(--m-pink);padding:3px 6px 2px 4px;margin-left:2px;transform:skewX(-6deg);font-size:22px}
+.nav-links{display:flex;gap:4px;font-size:14px;font-weight:600;background:#fff;border-radius:99px;padding:5px;box-shadow:0 10px 30px #0b173040}
+.nav-links a{padding:10px 14px;border-radius:99px}
+.nav-links .l-a{color:var(--a-navy)}.nav-links .l-a:hover{background:#e7efff}
+.nav-links .l-m{color:#d4157a}.nav-links .l-m:hover{background:#ffe3f0}
+.nav-cta{color:var(--m-navy);background:var(--m-yellow);font-weight:800}
+
+/* herói meio a meio */
+.split{position:relative;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;min-height:min(900px,100svh);background:linear-gradient(110deg,#fff 8%,#f4f8ff 32%,#e4eeff 55%)}
+/* hover: só os mockups se movem; o texto fica parado */
+.phone-col{transition:transform .7s cubic-bezier(.16,1,.3,1),opacity .5s}
+@media (hover:hover) and (min-width:1101px){
+ .side-a:hover{z-index:3}
+ .split:has(.side-a:hover) .side-a .phone-col{transform:translateX(34%) scale(1.14)}
+ .split:has(.side-a:hover) .side-m .phone-col{transform:scale(.88);opacity:.4}
+ .split:has(.side-m:hover) .side-m .phone-col{transform:translateX(-34%) scale(1.14)}
+ .split:has(.side-m:hover) .side-a .phone-col{transform:scale(.88);opacity:.4}}
+.side{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.62fr);align-items:center;gap:20px;padding:120px 40px 70px}
+.side-a{color:var(--a-ink);padding-left:max(24px,calc((100vw - 1240px)/2));padding-right:12%}
+.side-m{color:#fff;z-index:2;grid-template-columns:minmax(190px,.62fr) minmax(0,1fr);margin-left:-9%;padding-left:13%;padding-right:max(24px,calc((100vw - 1240px)/2));}
+.side-m::before,.side-m::after{content:"";position:absolute;inset:0;clip-path:polygon(9% 0,100% 0,100% 100%,0 100%);pointer-events:none}
+.side-m::before{background:var(--m-navy)}
+.side-m::after{background:repeating-conic-gradient(from 0deg at 30% 55%,#ffffff09 0 9deg,transparent 9deg 18deg)}
+.side-m>*{position:relative;z-index:1}
+.side-a .phone-col{order:2}
+.lock{display:inline-flex;align-items:center;gap:9px;margin-bottom:26px}
+.lock-a img{width:28px;height:31px}
+.lock-a span{font-family:"Playfair Display",serif;font-weight:600;font-size:24px;letter-spacing:-.04em;color:#09245c}
+.mi-logo{display:block;height:auto;filter:drop-shadow(0 6px 14px #0006)}
+.lock-m{margin:-14px 0 14px -6px}
+.side h1{margin:0;font-weight:500;line-height:1.05;text-wrap:balance}
+.side-a h1{font-family:"Playfair Display",serif;font-size:clamp(40px,3.8vw,56px);letter-spacing:-.035em;color:#0b2860}
+.side-a h1 em{color:#1764e8}
+.side-m h1{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;font-size:clamp(40px,4.3vw,64px);line-height:.98;letter-spacing:-.02em;text-transform:uppercase}
+.side-m h1 .pk{color:var(--m-pink)}.side-m h1 .bl{color:var(--m-blue)}
+.side p.lead{margin:24px 0 28px;max-width:440px;font-size:16.5px;line-height:1.75}
+.side-a p.lead{color:var(--a-muted)}
+.side-m p.lead{color:var(--m-muted);font-family:Inter,sans-serif;font-size:16px}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:50px;padding:15px 22px;font-size:14px;font-weight:700;transition:box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn-a{color:#fff;border-radius:99px;background:linear-gradient(135deg,#1266f4,#0d3fae);box-shadow:0 12px 26px #1a64db30}
+.btn-m{color:#fff;border-radius:14px;background:var(--m-pink);box-shadow:0 6px 0 #B0186C;font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:112%;font-size:16px;text-transform:uppercase}
+.btn-m:hover{box-shadow:0 8px 0 #B0186C}
+.note{margin-top:20px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.side-a .note{color:#526785}.side-m .note{color:var(--m-muted);font-family:Inter,sans-serif}
+
+/* celular (plano + 3D) */
+.phone-col{position:relative;justify-self:center;width:100%;max-width:250px}
+.phone3d-slot{position:relative}
+.phone3d-host{pointer-events:none;opacity:0;transition:opacity .7s;position:absolute;inset:-12% -32%}
+.phone3d-canvas{filter:drop-shadow(0 26px 24px #071d494d) drop-shadow(0 6px 8px #071d4926);width:100%;height:100%;display:block}
+.side-m .phone3d-canvas{filter:drop-shadow(0 30px 30px #000a) drop-shadow(0 0 40px #009dff40)}
+.phone3d-slot.is-3d .phone3d-host{opacity:1}
+.phone3d-slot.is-3d>.device{visibility:hidden}
+.device{background:#0b1a3a;border-radius:16%/7.6%;padding:3.4%;position:relative;box-shadow:inset 0 0 0 1px #ffffff14,0 30px 60px -24px #071d4999}
+.device-island{position:absolute;z-index:2;top:2.6%;left:50%;width:30%;aspect-ratio:3.8;background:#0b1a3a;border-radius:99px;transform:translate(-50%)}
+.device-screen{border-radius:12.8%/6%;overflow:hidden;position:relative;aspect-ratio:600/1280;background:#f5f8fe}
+.device-screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .7s}
+.device-screen img.is-active{opacity:1}
+.side-a .phone3d-slot:not(.is-3d) .device{transform:perspective(1200px) rotateY(-16deg) rotateZ(2deg)}
+.side-m .phone3d-slot:not(.is-3d) .device{transform:perspective(1200px) rotateY(16deg) rotateZ(-2deg)}
+
+/* selo na costura */
+
+/* faixa estúdio */
+.studio{padding:clamp(64px,8vw,110px) 0 clamp(40px,5vw,70px)}
+.studio-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:end}
+.studio h2{margin:0;font-size:clamp(32px,3.6vw,50px);line-height:1.06;letter-spacing:-.03em;font-weight:600;text-wrap:balance}
+.studio h2 .s{font-family:"Playfair Display",serif;font-style:italic;font-weight:500;color:#1764e8}
+.studio h2 .p{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;color:var(--m-pink);text-transform:uppercase;font-size:.86em}
+.studio p{margin:0;color:#4b5870;font-size:17px;max-width:470px}
+
+/* tabela lado a lado */
+.vs-table{margin-top:54px;border-top:1px solid #e3e8f1}
+.vs-row{display:grid;grid-template-columns:180px 1fr 1fr;border-bottom:1px solid #e3e8f1}
+.vs-row>*{padding:20px 22px;font-size:15.5px;line-height:1.6}
+.vs-row>dt{color:#6a7690;font-size:13px;font-weight:700;padding-left:0}
+.vs-row>.ca{color:#1e3460;background:#f5f8ff}
+.vs-row>.cm{color:#e8eefb;background:var(--m-navy);font-family:Inter,sans-serif;font-size:15px}
+.vs-head>.ca{font-family:"Playfair Display",serif;font-size:24px;font-weight:600;color:#09245c;display:flex;align-items:center;gap:10px}
+.vs-head>.ca img{width:22px;height:24px}
+.vs-head>.cm{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;font-size:22px;padding-block:10px;color:#fff;display:flex;align-items:center;gap:10px}
+.vs-row dd{margin:0}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:1px}
+
+/* Agendarium */
+.prod-a{background:linear-gradient(180deg,#fff,#eef4ff);padding:clamp(70px,8vw,120px) 0;color:var(--a-ink)}
+.prod-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:70px;align-items:center}
+.kicker{display:inline-flex;align-items:center;gap:9px;margin-bottom:20px;font-weight:700;font-size:14px}
+.prod-a h2{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(34px,3.4vw,48px);line-height:1.08;letter-spacing:-.035em;margin:0;color:#0b2860;text-wrap:balance}
+.prod-a h2 em{color:#1764e8}
+.prod-a .lead{color:var(--a-muted);font-size:16.5px;line-height:1.8;margin:22px 0 10px;max-width:480px}
+.feat{list-style:none;margin:24px 0 30px;padding:0}
+.feat li{display:flex;gap:14px;padding:16px 0;border-top:1px solid var(--a-line)}
+.feat li:last-child{border-bottom:1px solid var(--a-line)}
+.feat svg{color:#1764e8;flex-shrink:0;margin-top:3px}
+.feat b{display:block;color:#16376b;font-size:16px}
+.feat span{color:var(--a-muted);font-size:14.5px}
+.scene-a{position:relative;padding:0 8% 9% 0}
+.win{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 70px #1a549933,0 2px 0 #dce7f6;transform:perspective(1800px) rotateY(8deg) rotateX(3deg);transform-origin:left center}
+.win-top{height:44px;border-bottom:1px solid #dce7f6;display:flex;align-items:center;gap:8px;padding-inline:16px;font-size:12px;font-weight:700;color:#082b62}
+.win-top i{width:9px;height:9px;border-radius:50%;background:#dce7f6}
+.win-body{background:#f5f8fe;padding:18px}
+.win-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.win-h b{font-size:17px;font-weight:900;color:#082b62;font-family:system-ui,sans-serif}
+.win-h span{font-size:11px;font-weight:700;color:#38547c;background:#edf4ff;border-radius:8px;padding:7px 9px}
+.totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.totals div{background:#fff;border:1px solid #dce7f6;border-radius:10px;padding:9px}
+.totals b{display:block;font-size:15px;color:#082b62;font-family:system-ui,sans-serif;white-space:nowrap}
+.totals small{font-size:10px;color:#6b7d99;font-weight:700}
+.cal{background:#fff;border:1px solid #dce7f6;border-radius:12px;display:grid;grid-template-columns:44px 1fr 1fr;height:240px;position:relative;overflow:hidden}
+.cal .ax{background:#f8faff;border-right:1px solid #dce7f6;font-size:9px;color:#6b7d99;font-weight:700;padding:6px}
+.cal .ax span{display:block;height:80px}
+.cal .col{position:relative;border-right:1px solid #edf2fa}
+.ev{position:absolute;left:4px;right:4px;border-radius:8px;padding:6px 7px;font-size:11px;line-height:1.3;border:1px solid}
+.ev b{display:block;font-weight:800}
+.ev small{font-size:10px;opacity:.8}
+.violet{background:#f6e8fd;border-color:#c98be4;color:#712791}
+.green{background:#e8fdf4;border-color:#8be4bf;color:#279165}
+.scene-a .phone-flat{position:absolute;right:0;bottom:0;width:30%;transform:perspective(1200px) rotateY(-18deg) rotateZ(3deg);filter:drop-shadow(0 30px 30px #071d4955)}
+
+/* Match It */
+.prod-m{background:var(--m-navy);color:#fff;padding:clamp(70px,8vw,120px) 0;position:relative;overflow:hidden}
+.prod-m .prod-grid{grid-template-columns:1.1fr .9fr;position:relative;z-index:1}
+.prod-m h2{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;font-size:clamp(36px,4vw,58px);line-height:.98;margin:0;text-transform:uppercase;letter-spacing:-.02em}
+.prod-m h2 .pk{color:var(--m-pink)}
+.prod-m .lead{color:var(--m-muted);font-family:Inter,sans-serif;font-size:16px;line-height:1.75;margin:22px 0 10px;max-width:480px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:26px 0 32px;font-family:Inter,sans-serif}
+.tile{border-radius:18px;padding:18px;background:var(--m-navy2)}
+.tile b{display:block;font-size:15.5px;margin:12px 0 4px}
+.tile span{font-size:13.5px;color:var(--m-muted);line-height:1.55;display:block}
+.tile .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.fan{--h:clamp(360px,44vw,600px);position:relative;height:var(--h);perspective:1600px;display:flex;justify-content:center;align-items:center}
+.fan .phone-flat{position:relative;flex:none;width:calc(var(--h) / 2.45);filter:drop-shadow(0 30px 34px #0009)}
+.fan .f1{margin-right:calc(var(--h) / -7);transform:translateY(4%) rotateY(28deg) rotateZ(-8deg) scale(.88)}
+.fan .f2{z-index:2;transform:translateY(-3%) rotateY(-6deg)}
+.fan .f3{margin-left:calc(var(--h) / -7);transform:translateY(6%) rotateY(-28deg) rotateZ(8deg) scale(.88)}
+.phone-flat .device{transform:none}
+
+/* fechamento */
+.closer{display:grid;grid-template-columns:1fr 1fr}
+.closer a{display:flex;flex-direction:column;justify-content:space-between;gap:30px;min-height:300px;padding:56px max(24px,calc((100vw - 1240px)/2)) 56px 56px;transition:filter .2s}
+.closer a:hover{filter:brightness(1.06)}
+.c-a{background:linear-gradient(120deg,#071b4d,#0d48bd 70%,#2378ff);color:#fff;padding-left:max(24px,calc((100vw - 1240px)/2))!important;padding-right:56px!important}
+.c-a h3{font-family:"Playfair Display",serif;font-weight:500;font-size:clamp(30px,3vw,42px);line-height:1.1;margin:0;letter-spacing:-.03em}
+.c-a h3 em{color:#a9ceff}
+.c-m{background:var(--m-pink);color:#fff}
+.c-m h3{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;font-size:clamp(30px,3.2vw,46px);line-height:.98;margin:0;text-transform:uppercase}
+.closer .go{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.c-m .go{font-family:Inter,sans-serif}
+.closer small{display:block;margin-top:12px;font-size:14px;opacity:.85}
+
+footer{padding:34px 0 44px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;font-size:13.5px;color:#5b6780}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 22px}
+.foot a:hover{color:var(--a-blue)}
+.sample{font-size:12px;color:#7b869b;margin-top:14px}
+
+/* ===== tela de carregamento: a marca sobre a diagonal; as metades se abrem quando tudo carrega ===== */
+.loader{display:none}
+.anim .loader{display:block;position:fixed;inset:0;z-index:200}
+.carregando{overflow:hidden}
+.ld{position:absolute;inset:0;will-change:transform}
+.ld-a{background:linear-gradient(120deg,#fff 10%,#f4f8ff 62%,#e4eeff 100%);clip-path:polygon(0 0,56% 0,44% 100%,0 100%)}
+.ld-m{background:var(--m-navy);clip-path:polygon(56% 0,100% 0,100% 100%,44% 100%);overflow:hidden}
+.ld-m::after{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 64% 55%,#ffffff0a 0 9deg,transparent 9deg 18deg)}
+.ld-mark{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto 1fr;align-items:center}
+.ld-brun{grid-row:2;justify-self:end;padding-right:.12em;font-family:"Playfair Display",Georgia,serif;font-weight:600;letter-spacing:-.03em;color:var(--a-navy);font-size:clamp(38px,6vw,72px);line-height:1}
+.ld-you{grid-row:2;justify-self:start;margin-left:.18em;font-family:Archivo,"Arial Black",sans-serif;font-style:italic;font-weight:900;font-stretch:115%;color:#fff;background:var(--m-pink);padding:.06em .2em .04em .12em;transform:skewX(-6deg);font-size:clamp(32px,5vw,60px);line-height:1}
+.ld-bar{grid-row:3;grid-column:1/-1;align-self:start;justify-self:center;margin-top:28px;width:min(220px,50vw);height:3px;border-radius:3px;background:#8fa0bd40;overflow:hidden}
+.ld-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a-blue),var(--m-pink));transform-origin:left;transform:scaleX(.08);animation:ld-progresso 2.6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes ld-progresso{to{transform:scaleX(.86)}}
+.ld-brun,.ld-you{animation:ld-entra .7s cubic-bezier(.16,1,.3,1) both}
+.ld-you{animation-delay:.12s}
+@keyframes ld-entra{from{opacity:0;translate:0 14px}}
+
+/* ===== movimento ===== */
+.anim .hero-in{visibility:hidden}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .09em .12em 0;margin:0 -.09em -.12em 0}
+.wi{display:inline-block;will-change:transform}
+.side-m{--x:0%}
+.side-m::before,.side-m::after{clip-path:polygon(calc(9% + var(--x)) 0,100% 0,100% 100%,var(--x) 100%)}
+.side-m::after{background:repeating-conic-gradient(from var(--r,0deg) at 30% 55%,#ffffff0a 0 9deg,transparent 9deg 18deg)}
+/* faixas correndo */
+.ticker{position:relative;z-index:4;overflow:hidden;margin-top:-34px;padding:10px 0 0}
+.track{display:flex;width:max-content;will-change:transform}
+.track span{flex:none;white-space:nowrap;padding-right:.6em}
+.t-a{background:#fff;color:#0b2860;font-family:"Playfair Display",serif;font-style:italic;font-size:clamp(26px,3.4vw,46px);padding:14px 0 12px;border-top:1px solid #dbe5f4;transform:rotate(-1.6deg);margin:0 -2%}
+.t-a i{color:#1764e8;font-style:normal;padding:0 .35em}
+.t-m{background:var(--m-pink);color:#fff;font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;text-transform:uppercase;font-size:clamp(24px,3vw,40px);padding:12px 0;transform:rotate(1.4deg);margin:-6px -2% 0;box-shadow:0 18px 40px #ec389b33}
+.t-m i{color:var(--m-navy);font-style:normal;padding:0 .4em}
+/* lista de jogadas no Match It */
+.plays{list-style:none;margin:26px 0 32px;padding:0;font-family:Inter,sans-serif}
+.plays li{position:relative;display:grid;grid-template-columns:minmax(130px,.8fr) 1fr;gap:18px;align-items:baseline;padding:16px 4px;border-top:2px solid #ffffff1c;isolation:isolate}
+.plays li:last-child{border-bottom:2px solid #ffffff1c}
+.plays li::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--c,#EC389B);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.16,1,.3,1)}
+.plays li:hover::before{transform:scaleX(1)}
+.plays b{font-family:Archivo,sans-serif;font-style:italic;font-weight:900;font-stretch:115%;font-size:clamp(22px,2.2vw,30px);text-transform:uppercase;line-height:1;color:var(--c,#EC389B);transition:color .3s}
+.plays span{color:var(--m-muted);font-size:15px;transition:color .3s}
+.plays li:hover b{color:#0B1730}.plays li:hover span{color:#0B1730}
+.burst{position:absolute;right:-12%;top:-30%;width:60%;aspect-ratio:1;background:var(--m-blue);clip-path:polygon(50% 0,60% 20%,75% 15%,75% 32%,95% 36%,80% 50%,88% 62%,75% 68%,78% 89%,60% 78%,50% 93%,40% 78%,26% 83%,25% 68%,5% 64%,20% 50%,10% 37%,26% 32%,24% 14%,40% 21%);opacity:.12;pointer-events:none}
+.btn{will-change:transform}
+@media (max-width:1100px){
+ .nav{position:relative;background:#fff}
+ .nav-links{box-shadow:none;border:1px solid #e3e8f1}
+ .split{grid-template-columns:1fr;min-height:0}
+ .side{padding:56px 24px 64px;grid-template-columns:minmax(0,1fr) minmax(170px,.55fr)}
+ .side-a{padding-left:max(24px,calc((100% - 900px)/2));padding-right:max(24px,calc((100% - 900px)/2))}
+ .split{background:none}
+ .side-a{background:linear-gradient(120deg,#fff 10%,#f4f8ff 62%,#e4eeff 100%)}
+ .side-m{margin:0;padding:90px max(24px,calc((100% - 900px)/2)) 64px}
+ .side-m::before,.side-m::after{clip-path:polygon(var(--x) 7%,100% 0,100% 100%,var(--x) 100%)}
+ .ticker{margin-top:0}
+ .studio-grid,.prod-grid,.prod-m .prod-grid{grid-template-columns:1fr;gap:44px}
+ .prod-m .fan{order:-1}
+ .scene-a{max-width:640px}
+ .closer{grid-template-columns:1fr}
+ .closer a,.c-a{padding:44px 24px!important;min-height:240px}
+}
+@media (max-width:760px){
+ .nav{height:auto;padding:16px 18px;flex-wrap:wrap}
+ .nav-links{width:100%;overflow-x:auto;gap:2px;font-size:13px}
+ .nav-links a{flex:none;padding:10px 12px}
+ .nav-links a[href="#lado-a-lado"]{display:none}
+ .nav-links{width:auto}
+ .side,.side-m{grid-template-columns:1fr;text-align:left}
+ .side-a .phone-col{order:0}
+ .phone-col{max-width:200px;margin-top:10px}
+ .side-a .phone-col{margin-bottom:10px}
+ .side-m .phone-col{order:2}
+ .vs-row{grid-template-columns:1fr 1fr}
+ .vs-row>dt{grid-column:1/-1;padding:16px 0 8px}
+ .vs-head>dt{display:none}
+ .vs-row>*{padding:14px}
+ .vs-row>.ca,.vs-row>.cm{font-size:14px}
+ .vs-head>.ca{font-size:19px}.vs-head>.cm{font-size:17px}
+ .totals{grid-template-columns:1fr 1fr}
+ .plays li{grid-template-columns:1fr;gap:6px}
+ .fan{--h:380px}
+}
+@media (max-width:400px){.fan{--h:330px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.phone-col,.btn,.device-screen img{transition:none}}
+</style>
+<script>
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('anim','carregando');setTimeout(function(){if(!window.gsap)document.documentElement.classList.remove('anim','carregando')},5000)}
+</script>
+</head>
+<body>
+<div class="loader" aria-hidden="true">
+  <div class="ld ld-a"></div><div class="ld ld-m"></div>
+  <div class="ld-mark"><span class="ld-brun">brun</span><span class="ld-you">you</span><span class="ld-bar"><i></i></span></div>
+</div>
+
+<header class="nav">
+  <a href="#topo" class="wordmark" aria-label="brunyou, início"><span class="b1">brun</span><span class="b2">you</span></a>
+  <nav class="nav-links" aria-label="Navegação principal">
+    <a class="l-a" href="#agendarium">Agendarium</a>
+    <a class="l-a" href="#lado-a-lado">Lado a lado</a>
+    <a class="l-m" href="#match-it">Match It</a>
+    <a class="nav-cta" href="#comecar">Começar</a>
+  </nav>
+</header>
+
+<main id="topo">
+<section class="split" aria-label="Os dois produtos da brunyou">
+  <div class="side side-a">
+    <div class="phone-col">
+      <div class="phone3d-slot hero-in" data-pose="a">
+        <div class="device"><span class="device-island"></span><div class="device-screen">
+          <img class="is-active" src="brunyou-site/telas/celular-inicio.webp" alt="Agendarium no celular: agenda do dia por profissional" width="600" height="1280">
+          <img src="brunyou-site/telas/celular-agenda.webp" alt="" width="600" height="1280">
+          <img src="brunyou-site/telas/celular-detalhe.webp" alt="" width="600" height="1280">
+        </div></div>
+        <div class="phone3d-host"></div>
+      </div>
+    </div>
+    <div>
+      <div class="lock lock-a hero-in"><img src="brunyou-site/logo-agendarium-a-serif.svg" alt="" width="28" height="31"><span>Agendarium</span></div>
+      <h1 class="hero-in">Agendamento <em>flexível.</em> Do jeito do seu negócio.</h1>
+      <p class="lead hero-in">Horários, profissionais, regras de reserva, WhatsApp e caixa no mesmo lugar. Para quem atende com hora marcada.</p>
+      <a class="btn btn-a hero-in" href="https://agendarium.brunyou.com" target="_blank" rel="noopener">Conhecer o Agendarium <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <p class="note hero-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1764e8" stroke-width="2" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>14 dias grátis, sem cartão</p>
+    </div>
+  </div>
+
+  <div class="side side-m">
+    <div class="phone-col">
+      <div class="phone3d-slot hero-in" data-pose="m">
+        <div class="device"><span class="device-island"></span><div class="device-screen" style="background:#0B1730">
+          <img class="is-active" src="brunyou-site/mi/celular-inicio.webp" alt="Match It no celular: mapa e lista de partidas perto de você" width="600" height="1280">
+          <img src="brunyou-site/mi/celular-partida.webp" alt="" width="600" height="1280">
+          <img src="brunyou-site/mi/celular-ranking.webp" alt="" width="600" height="1280">
+        </div></div>
+        <div class="phone3d-host"></div>
+      </div>
+    </div>
+    <div>
+      <div class="lock lock-m hero-in"><img class="mi-logo" src="brunyou-site/mi/logo-matchit.webp" alt="Match It" width="120" height="115"></div>
+      <h1 class="hero-in">Falta um? <span class="pk">Bora</span> <span class="bl">jogar.</span></h1>
+      <p class="lead hero-in">Ache partidas amadoras perto de você, escolha seu lado e sua posição, registre o placar e suba no ranking do seu esporte.</p>
+      <a class="btn btn-m hero-in" href="https://matchit.brunyou.com" target="_blank" rel="noopener">Achar uma partida <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      <p class="note hero-in"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FFD23F" aria-hidden="true"><path d="M12 2l2.4 6.6L21 9l-5 4.6L17.5 21 12 17l-5.5 4L8 13.6 3 9l6.6-.4z"/></svg>Futebol society, beach tennis, padel e futevôlei</p>
+    </div>
+  </div>
+</section>
+
+<div class="ticker" aria-hidden="true">
+  <div class="t-a"><div class="track" data-dir="-1"><span>hora marcada <i>✦</i> reserva online <i>✦</i> lembrete no WhatsApp <i>✦</i> agenda por profissional <i>✦</i> caixa fechado <i>✦</i> sinal no Pix <i>✦</i></span></div></div>
+  <div class="t-m"><div class="track" data-dir="1"><span>falta um <i>●</i> bora jogar <i>●</i> lado A <i>●</i> lado B <i>●</i> placar confirmado <i>●</i> subiu no ranking <i>●</i></span></div></div>
+</div>
+
+<section class="studio" id="lado-a-lado">
+  <div class="wrap">
+    <div class="studio-grid">
+      <h2>Um estúdio, dois ritmos: <span class="s">a hora marcada</span> e <span class="p">a hora do jogo.</span></h2>
+      <p>A brunyou cria apps para rotinas reais. O Agendarium organiza quem atende; o Match It junta quem quer jogar. Mesma atenção aos detalhes, temperamentos opostos.</p>
+    </div>
+    <dl class="vs-table">
+      <div class="vs-row vs-head"><dt>&nbsp;</dt><dd class="ca"><img src="brunyou-site/logo-agendarium-a-serif.svg" alt="" width="22" height="24">Agendarium</dd><dd class="cm"><img class="mi-logo" src="brunyou-site/mi/logo-matchit.webp" alt="Match It" width="46" height="44">Match It</dd></div>
+      <div class="vs-row"><dt>Para quem</dt><dd class="ca">Barbearias, salões, estética, oficinas e profissionais autônomos.</dd><dd class="cm">Quem joga por diversão, quem organiza a pelada, professores e arenas.</dd></div>
+      <div class="vs-row"><dt>O que resolve</dt><dd class="ca">Agenda por profissional, reserva online, lembretes e caixa.</dd><dd class="cm">Achar partida, montar os times, registrar o placar e o ranking.</dd></div>
+      <div class="vs-row"><dt>Momento</dt><dd class="ca">O dia de trabalho, do primeiro horário ao fechamento.</dd><dd class="cm">A noite livre, o fim de semana, o “falta um”.</dd></div>
+      <div class="vs-row"><dt>Onde usa</dt><dd class="ca">Celular e computador, no navegador.</dd><dd class="cm">App no celular, Android e iPhone.</dd></div>
+      <div class="vs-row"><dt>Como começar</dt><dd class="ca">Teste grátis <span class="pill" style="background:#dfeaff;color:#14449d">14 dias</span></dd><dd class="cm">Baixe o app e entre numa partida</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="prod-a" id="agendarium">
+  <div class="wrap prod-grid">
+    <div>
+      <div class="kicker" style="color:#14449d"><img src="brunyou-site/logo-agendarium-a-serif.svg" alt="" width="20" height="22">Agendarium</div>
+      <h2>A rotina é sua. <em>As regras também.</em></h2>
+      <p class="lead">Cada profissional com seu tempo, seu expediente e seus intervalos. O cliente reserva pelo seu link, com a sua marca.</p>
+      <ul class="feat">
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><div><b>Agenda por profissional</b><span>Duração de serviço por pessoa, bloqueios e exceções por data.</span></div></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12 7.8L3 21l1.7-6A8.5 8.5 0 1 1 21 11.5Z"/></svg><div><b>WhatsApp e Pix</b><span>Confirmações, lembretes, avisos de retirada e cobrança de sinal.</span></div></li>
+        <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 3v18h17M8 16v-4m5 4V7m5 9v-7"/></svg><div><b>Caixa e pacotes</b><span>Produtos, estoque, comissões e pacotes com créditos.</span></div></li>
+      </ul>
+      <a class="btn btn-a" href="https://agendarium.brunyou.com/acesso" target="_blank" rel="noopener">Começar 14 dias grátis <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <figure class="scene-a" style="margin:0" aria-label="Agenda do Agendarium no computador e no celular, com dados fictícios">
+      <div class="win">
+        <div class="win-top"><i></i><i></i><i></i><img src="brunyou-site/logo-agendarium-a-serif.svg" alt="" width="18" height="20" style="margin-left:8px">Agendarium</div>
+        <div class="win-body">
+          <div class="win-h"><b>Agenda do dia</b><span>Seg., 26 out.</span></div>
+          <div class="totals"><div><b>4</b><small>Agendamentos</small></div><div><b>3</b><small>Confirmados</small></div><div><b>1</b><small>Pendentes</small></div><div><b>R$ 300</b><small>Previsto</small></div></div>
+          <div class="cal">
+            <div class="ax"><span>09:00</span><span>10:00</span><span>11:00</span></div>
+            <div class="col"><div class="ev violet" style="top:6px;height:62px"><b>Mariana Costa</b><small>Corte feminino</small></div><div class="ev violet" style="top:86px;height:84px"><b>Camila Alves</b><small>Corte + escova</small></div></div>
+            <div class="col"><div class="ev green" style="top:6px;height:42px"><b>Rafael Silva</b><small>Corte masculino</small></div><div class="ev green" style="top:86px;height:62px"><b>Lucas Santos</b><small>Corte + barba</small></div><div class="ev green" style="top:170px;height:56px"><b>Diego Martins</b><small>Barba</small></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-flat"><div class="device"><span class="device-island"></span><div class="device-screen"><img class="is-active" src="brunyou-site/telas/celular-agenda.webp" alt="" width="600" height="1280"></div></div></div>
+    </figure>
+  </div>
+</section>
+
+<section class="prod-m" id="match-it">
+  <div class="burst" aria-hidden="true"></div>
+  <div class="wrap prod-grid">
+    <div class="fan" aria-label="Três telas do app Match It">
+      <div class="phone-flat f1"><div class="device"><span class="device-island"></span><div class="device-screen"><img class="is-active" src="brunyou-site/mi/celular-inicio.webp" alt="Explorar: mapa e filtros de partidas próximas" width="600" height="1280"></div></div></div>
+      <div class="phone-flat f2"><div class="device"><span class="device-island"></span><div class="device-screen"><img class="is-active" src="brunyou-site/mi/celular-partida.webp" alt="Detalhe da partida com os times lado A e lado B" width="600" height="1280"></div></div></div>
+      <div class="phone-flat f3"><div class="device"><span class="device-island"></span><div class="device-screen"><img class="is-active" src="brunyou-site/mi/celular-ranking.webp" alt="Ranking de Futebol Society" width="600" height="1280"></div></div></div>
+    </div>
+    <div>
+      <div class="kicker"><img class="mi-logo" src="brunyou-site/mi/logo-matchit.webp" alt="Match It" width="84" height="80"></div>
+      <h2>Do “falta um” ao <span class="pk">placar final.</span></h2>
+      <p class="lead">Partidas no mapa, times com posições, placar confirmado pelos dois lados e ranking por esporte. Tem aulas com professores e um painel para arenas.</p>
+      <ul class="plays">
+        <li style="--c:#009DFF"><b>Mapa</b><span>Partidas perto, com filtro de esporte, distância, vagas e acessibilidade.</span></li>
+        <li style="--c:#EC389B"><b>Escalação</b><span>Escolha o lado A ou B e a posição, do goleiro ao pivô.</span></li>
+        <li style="--c:#FFD23F"><b>Placar</b><span>O resultado é confirmado pelos dois lados e vale pontos no ranking.</span></li>
+        <li style="--c:#ffffff"><b>Aulas</b><span>Professores marcam aulas; arenas recebem reservas pelo WhatsApp.</span></li>
+      </ul>
+      <a class="btn btn-m" href="https://matchit.brunyou.com" target="_blank" rel="noopener">Entrar no jogo <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<section class="closer" id="comecar" aria-label="Escolha por onde começar">
+  <a class="c-a" href="https://agendarium.brunyou.com" target="_blank" rel="noopener">
+    <div><h3>Você atende com hora marcada? <em>Organize a agenda.</em></h3><small>agendarium.brunyou.com</small></div>
+    <span class="go">Ir para o Agendarium <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+  </a>
+  <a class="c-m" href="https://matchit.brunyou.com" target="_blank" rel="noopener">
+    <div><h3>Você só quer jogar? Ache a partida.</h3><small style="font-family:Inter,sans-serif">matchit.brunyou.com</small></div>
+    <span class="go">Ir para o Match It <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+  </a>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <a href="#topo" class="wordmark" aria-label="brunyou"><span class="b1">brun</span><span class="b2">you</span></a>
+      <nav aria-label="Rodapé"><a href="https://agendarium.brunyou.com" target="_blank" rel="noopener">Agendarium</a><a href="https://agendarium.brunyou.com/wiki" target="_blank" rel="noopener">Wiki do Agendarium</a><a href="https://matchit.brunyou.com" target="_blank" rel="noopener">Match It</a></nav>
+      <span>© 2026 brunyou</span>
+    </div>
+    <p class="sample">Telas e agendas com nomes e dados fictícios.</p>
+  </div>
+</footer>
+
+<script src="brunyou-site/js/gsap.min.js"></script>
+<script src="brunyou-site/js/ScrollTrigger.min.js"></script>
+<script src="brunyou-site/celular3d.js"></script>
+<script>
+{
+  const reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const poses = { a:{x:.06,y:-.2,z:.04}, m:{x:.06,y:.36,z:-.05} };
+  document.querySelectorAll('.split .phone3d-slot').forEach((slot, n) => {
+    const imgs = slot.querySelectorAll('.device-screen img');
+    let ativa = 0, cel = null;
+    const mostrar = i => { ativa = i; imgs.forEach((im,k) => im.classList.toggle('is-active', k===i)); if (cel) cel.mostrar(i); };
+    if (!reduzir) setTimeout(() => setInterval(() => { if (!document.hidden) mostrar((ativa+1) % imgs.length); }, 3600), n*1800);
+    setTimeout(() => {
+      if (!window.Celular3D || slot.offsetParent === null) { slot.dataset.pronto = '1'; return; }
+      window.Celular3D.criarCelular3D(slot.querySelector('.phone3d-host'), {
+        telas: [].map.call(imgs, im => im.getAttribute('src')),
+        inicial: ativa, margem:{x:.32,y:.12}, pose: poses[slot.dataset.pose], seguirPonteiro: true
+      }).then(c => { if (!c) return; cel = c; c.mostrar(ativa); slot.classList.add('is-3d'); }).catch(() => {}).finally(() => { slot.dataset.pronto = '1'; });
+    }, 250 + n*150);
+  });
+}
+</script>
+<script>
+{
+  const raiz = document.documentElement;
+  if (window.gsap && window.ScrollTrigger && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    raiz.classList.add('anim');
+    gsap.registerPlugin(ScrollTrigger);
+    const $ = (q, c = document) => [...c.querySelectorAll(q)];
+
+    // Quebra o texto em palavras, mantendo <em> e <span> coloridos.
+    const quebrar = el => {
+      const andar = no => {
+        [...no.childNodes].forEach(n => {
+          if (n.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            n.textContent.split(/(\s+)/).forEach(p => {
+              if (!p) return;
+              if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+              const w = document.createElement('span'); w.className = 'w';
+              const i = document.createElement('span'); i.className = 'wi'; i.textContent = p;
+              w.appendChild(i); frag.appendChild(w);
+            });
+            n.replaceWith(frag);
+          } else if (n.nodeType === 1 && n.tagName !== 'BR') andar(n);
+        });
+      };
+      andar(el);
+      return $('.wi', el);
+    };
+
+    const mm = gsap.matchMedia();
+
+    // ===== Abertura do herói =====
+    const sa = document.querySelector('.side-a'), sm = document.querySelector('.side-m');
+    const palavrasA = quebrar(sa.querySelector('h1')), palavrasM = quebrar(sm.querySelector('h1'));
+    gsap.set('.hero-in', { visibility: 'visible' });
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, paused: true });
+    tl.from(sa.querySelector('.lock'), { y: 16, autoAlpha: 0, duration: .9 }, .35)
+      .from(palavrasA, { yPercent: 115, duration: 1.1, stagger: .055 }, .45)
+      .from([sa.querySelector('.lead'), sa.querySelector('.btn'), sa.querySelector('.note')], { y: 22, autoAlpha: 0, duration: .9, stagger: .09 }, .85)
+      .from(sm.querySelector('.lock'), { scale: 0, rotation: -40, duration: .9, ease: 'back.out(2.2)' }, .95)
+      .from(palavrasM, { yPercent: 120, rotation: 8, duration: .6, stagger: .07, ease: 'back.out(2.4)' }, 1.05)
+      .from([sm.querySelector('.lead'), sm.querySelector('.btn'), sm.querySelector('.note')], { x: 30, autoAlpha: 0, duration: .7, stagger: .08 }, 1.35)
+      .from('.side-a .phone3d-slot', { y: 160, rotation: -6, autoAlpha: 0, duration: 1.4 }, .6)
+      .from('.side-m .phone3d-slot', { y: 160, rotation: 6, autoAlpha: 0, duration: 1.4 }, .9);
+
+    // Raios do lado Match It girando devagar enquanto o herói está na tela.
+    const raios = gsap.to(sm, { '--r': '360deg', duration: 90, ease: 'none', repeat: -1, paused: true });
+    ScrollTrigger.create({ trigger: '.split', start: 'top top', end: 'bottom top', onToggle: s => s.isActive ? raios.play() : raios.pause() });
+    raios.play();
+
+    // ===== Tela de carregamento: espera a página (scripts, fontes, imagens) e os celulares 3D =====
+    const loader = document.querySelector('.loader');
+    const inicio = performance.now();
+    let saiu = false;
+    const sair = () => {
+      if (saiu) return; saiu = true;
+      // Com o 3D renderizando, o aparelho pode engasgar; sem isto o GSAP desaceleraria a saída.
+      gsap.ticker.lagSmoothing(0);
+      gsap.timeline({ onComplete: () => { gsap.ticker.lagSmoothing(500, 33); loader.remove(); raiz.classList.remove('carregando'); ScrollTrigger.refresh(); } })
+        .to('.ld-bar i', { scaleX: 1, duration: .35, ease: 'power2.out', overwrite: true })
+        .to('.ld-mark', { autoAlpha: 0, y: -12, duration: .35, ease: 'power2.in' }, '+=.05')
+        .to('.ld-a', { xPercent: -105, duration: 1, ease: 'expo.inOut' }, '<.1')
+        .to('.ld-m', { xPercent: 105, duration: 1, ease: 'expo.inOut' }, '<')
+        .add(() => tl.play(), '<.3');
+    };
+    const celularesProntos = () => [...document.querySelectorAll('.split .phone3d-slot')].every(s => s.dataset.pronto === '1' || s.offsetParent === null);
+    const quandoCarregar = () => {
+      // Pelo menos 0,7 s de tela (sem piscar) e no máximo 1,5 s esperando o 3D depois que a página carregou.
+      const limite3d = performance.now() + 1500;
+      const minimo = Math.max(0, 700 - (performance.now() - inicio));
+      const esperar3d = () => celularesProntos() || performance.now() > limite3d ? sair() : setTimeout(esperar3d, 100);
+      setTimeout(esperar3d, minimo);
+    };
+    if (document.readyState === 'complete') quandoCarregar(); else window.addEventListener('load', quandoCarregar, { once: true });
+    setTimeout(sair, 6000);  // nunca prende a página
+    // Ao rolar, os dois lados se afastam um pouco.
+    gsap.to('.side-a > :not(.phone-col)', { yPercent: -8, ease: 'none', scrollTrigger: { trigger: '.split', start: 'top top', end: 'bottom top', scrub: true } });
+    gsap.to('.side-m > :not(.phone-col)', { yPercent: -16, ease: 'none', scrollTrigger: { trigger: '.split', start: 'top top', end: 'bottom top', scrub: true } });
+
+    // ===== Faixas que correm e reagem à velocidade da rolagem =====
+    const faixas = $('.track').map(tr => {
+      const span = tr.firstElementChild;
+      for (let k = 0; k < 3; k++) tr.appendChild(span.cloneNode(true));
+      const dir = +tr.dataset.dir;
+      const t = gsap.fromTo(tr, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: 38, ease: 'none', repeat: -1 });
+      return { tr, t };
+    });
+    // A velocidade da rolagem acelera e inclina as faixas; um ticker devolve tudo ao normal.
+    let vel = 0;
+    ScrollTrigger.create({ onUpdate: st => { vel = st.getVelocity(); } });
+    gsap.ticker.add(() => {
+      vel *= 0.9;
+      const fator = 1 + Math.min(5, Math.abs(vel) / 400);
+      const sentido = vel < -50 ? -1 : 1;
+      faixas.forEach(({ tr, t }) => {
+        t.timeScale(gsap.utils.interpolate(t.timeScale(), fator * sentido, 0.12));
+        gsap.set(tr.parentNode.querySelector('.track'), { skewX: gsap.utils.clamp(-10, 10, -vel / 300) });
+      });
+    });
+
+    // ===== Estúdio: título palavra a palavra, tabela se encontrando no meio =====
+    const ptStudio = quebrar(document.querySelector('.studio h2'));
+    gsap.from(ptStudio, { yPercent: 110, stagger: .04, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.studio', start: 'top 75%' } });
+    gsap.from('.studio-grid p', { y: 24, autoAlpha: 0, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: '.studio', start: 'top 70%' } });
+    $('.vs-row').forEach((row, i) => {
+      const st = { trigger: row, start: 'top 88%' };
+      gsap.from(row.querySelector('.ca'), { xPercent: -14, autoAlpha: 0, duration: .8, ease: 'expo.out', scrollTrigger: st });
+      gsap.from(row.querySelector('.cm'), { xPercent: 14, autoAlpha: 0, duration: .8, ease: 'expo.out', scrollTrigger: st });
+      gsap.from(row.querySelector('dt'), { autoAlpha: 0, duration: .6, delay: .15, scrollTrigger: st });
+    });
+
+    // ===== Agendarium: a agenda se monta conforme a rolagem =====
+    const contar = (el, fim, prefixo = '') => { const o = { v: 0 }; return gsap.to(o, { v: fim, duration: 1, ease: 'power1.out', onUpdate: () => el.textContent = prefixo + Math.round(o.v) }); };
+    const montarAgenda = (opcoes) => {
+      const t = gsap.timeline(opcoes);
+      t.from('.prod-a .win', { rotationY: 24, rotationX: 10, y: 80, autoAlpha: 0, duration: 1, ease: 'power3.out' })
+       .from('.prod-a .ev', { scale: .4, y: -30, autoAlpha: 0, duration: .5, stagger: .22, ease: 'back.out(2)' }, '-=.3');
+      $('.prod-a .totals b').forEach((b, i) => {
+        const txt = b.textContent, n = parseInt(txt.replace(/\D/g, ''), 10), pref = txt.startsWith('R$') ? 'R$ ' : '';
+        t.add(contar(b, n, pref), .9 + i * .12);
+      });
+      t.from('.prod-a .phone-flat', { y: 220, rotation: 14, autoAlpha: 0, duration: 1, ease: 'power3.out' }, '-=.6')
+       .from('.prod-a .feat li', { x: -30, autoAlpha: 0, stagger: .2, duration: .6, ease: 'power2.out' }, .4);
+      return t;
+    };
+    const ptA = quebrar(document.querySelector('.prod-a h2'));
+    gsap.from(ptA, { yPercent: 110, stagger: .05, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.prod-a', start: 'top 70%' } });
+    mm.add('(min-width: 1101px)', () => {
+      montarAgenda({ scrollTrigger: { trigger: '.prod-a', start: 'top top', end: '+=900', scrub: .8, pin: true } });
+    });
+    mm.add('(max-width: 1100px)', () => {
+      montarAgenda({ scrollTrigger: { trigger: '.prod-a .scene-a', start: 'top 80%' } });
+    });
+
+    // ===== Match It: leque abre com a rolagem, estrela gira, lista entra =====
+    gsap.fromTo('.fan .f1 .device', { xPercent: 62, rotation: 8 }, { xPercent: 0, rotation: 0, ease: 'none', scrollTrigger: { trigger: '.fan', start: 'top 85%', end: 'center 45%', scrub: .6 } });
+    gsap.fromTo('.fan .f3 .device', { xPercent: -62, rotation: -8 }, { xPercent: 0, rotation: 0, ease: 'none', scrollTrigger: { trigger: '.fan', start: 'top 85%', end: 'center 45%', scrub: .6 } });
+    gsap.from('.fan .f2 .device', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.fan', start: 'top 90%', end: 'center 45%', scrub: .6 } });
+    gsap.to('.burst', { rotation: 120, scale: 1.25, ease: 'none', scrollTrigger: { trigger: '.prod-m', start: 'top bottom', end: 'bottom top', scrub: true } });
+    const ptM = quebrar(document.querySelector('.prod-m h2'));
+    const tm = gsap.timeline({ scrollTrigger: { trigger: '.prod-m h2', start: 'top 82%' } });
+    tm.from('.prod-m .kicker', { scale: 0, rotation: 60, duration: .8, ease: 'back.out(2.4)' })
+      .from(ptM, { yPercent: 120, rotation: 6, stagger: .06, duration: .6, ease: 'back.out(2.2)' }, .15)
+      .from('.prod-m .lead', { y: 20, autoAlpha: 0, duration: .6 }, .5)
+      .from('.plays li', { x: 60, autoAlpha: 0, stagger: .1, duration: .6, ease: 'expo.out' }, .6)
+      .from('.prod-m .btn-m', { scale: .6, autoAlpha: 0, duration: .6, ease: 'back.out(3)' }, 1);
+
+    // ===== Fechamento: as duas metades se encontram =====
+    gsap.from('.c-a', { xPercent: -18, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.closer', start: 'top 85%' } });
+    gsap.from('.c-m', { xPercent: 18, autoAlpha: 0, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.closer', start: 'top 85%' } });
+
+    // ===== Botões magnéticos =====
+    if (matchMedia('(hover: hover)').matches) {
+      $('.btn, .nav-cta').forEach(b => {
+        const x = gsap.quickTo(b, 'x', { duration: .4, ease: 'power3' }), y = gsap.quickTo(b, 'y', { duration: .4, ease: 'power3' });
+        b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); x((e.clientX - r.left - r.width / 2) * .25); y((e.clientY - r.top - r.height / 2) * .35); });
+        b.addEventListener('pointerleave', () => { x(0); y(0); });
+      });
+    }
+    window.addEventListener('load', () => ScrollTrigger.refresh());
+  }
+}
+</script>
+</body>
+</html>
