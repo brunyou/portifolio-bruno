@@ -63,14 +63,32 @@ jobs:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_PORT: ${{ secrets.VPS_PORT }}
           VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_USER: ${{ secrets.VPS_USER }}
         run: |
           set -euo pipefail
           test -n "$VPS_HOST" || { echo "Falta o secret VPS_HOST"; exit 1; }
           test -n "$VPS_SSH_KEY" || { echo "Falta o secret VPS_SSH_KEY"; exit 1; }
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          # Tolera a chave colada vinda do Windows (CRLF), com espaços nas pontas ou numa linha só.
+          python3 - > ~/.ssh/id_ed25519 <<'PY'
+          import os, re
+          k = os.environ['VPS_SSH_KEY'].replace('\r', '').strip()
+          m = re.match(r'^(-----BEGIN [A-Z ]+-----)\s*(.*?)\s*(-----END [A-Z ]+-----)$', k, re.S)
+          if m:
+              corpo = re.sub(r'\s+', '', m.group(2))
+              k = m.group(1) + '\n' + '\n'.join(corpo[i:i + 70] for i in range(0, len(corpo), 70)) + '\n' + m.group(3)
+          print(k)
+          PY
           chmod 600 ~/.ssh/id_ed25519
-          ssh-keyscan -p "${VPS_PORT:-22}" -H "$VPS_HOST" >> ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/id_ed25519 > /dev/null || {
+            echo "::error::O secret VPS_SSH_KEY não é uma chave privada válida. Cole a chave inteira, do '-----BEGIN OPENSSH PRIVATE KEY-----' ao '-----END OPENSSH PRIVATE KEY-----', inclusive essas linhas."
+            exit 1
+          }
+          ssh-keyscan -p "${VPS_PORT:-22}" -H "$VPS_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          ssh -o BatchMode=yes -o ConnectTimeout=15 -p "${VPS_PORT:-22}" "${VPS_USER:-deploy}@$VPS_HOST" true || {
+            echo "::error::A VPS recusou a chave. Confira se a chave pública correspondente está em /home/${VPS_USER:-deploy}/.ssh/authorized_keys, e se VPS_HOST, VPS_PORT e VPS_USER estão certos."
+            exit 1
+          }
       - name: Enviar e ativar a versão
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -84,7 +102,7 @@ jobs:
           echo "$GITHUB_SHA" > brunyou.com/public/brunyou-site/REVISION
 
           ssh -p "$porta" "$alvo" "test -d $BASE/releases -a -w $BASE/releases" || {
-            echo "A VPS ainda não tem $BASE/releases com permissão de escrita."
+            echo "::error::A VPS não tem $BASE/releases com permissão de escrita para ${VPS_USER:-deploy}."
             echo "Rode uma vez, como root na VPS: sudo python3 brunyou.com/deploy/instalar-na-vps.py --verificar e depois sem --verificar"
             exit 1
           }
