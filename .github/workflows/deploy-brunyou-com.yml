@@ -71,9 +71,18 @@ jobs:
           install -m 700 -d ~/.ssh
           # Tolera a chave colada vinda do Windows (CRLF), com espaços nas pontas ou numa linha só.
           python3 - > ~/.ssh/id_ed25519 <<'PY'
-          import os, re
+          import base64, binascii, os, re
           k = os.environ['VPS_SSH_KEY'].replace('\r', '').strip()
-          m = re.match(r'^(-----BEGIN [A-Z ]+-----)\s*(.*?)\s*(-----END [A-Z ]+-----)$', k, re.S)
+          # Aceita também a chave em base64 numa linha só (saída de: base64 -w0 arquivo-da-chave).
+          if '-----BEGIN' not in k:
+              try:
+                  d = base64.b64decode(re.sub(r'\s+', '', k), validate=True).decode()
+                  if '-----BEGIN' in d:
+                      k = d.replace('\r', '').strip()
+              except (binascii.Error, UnicodeDecodeError):
+                  pass
+          # Procura o bloco em qualquer lugar: ignora prompt ou texto copiado junto.
+          m = re.search(r'(-----BEGIN [A-Z ]+-----)\s*(.*?)\s*(-----END [A-Z ]+-----)', k, re.S)
           if m:
               corpo = re.sub(r'\s+', '', m.group(2))
               k = m.group(1) + '\n' + '\n'.join(corpo[i:i + 70] for i in range(0, len(corpo), 70)) + '\n' + m.group(3)
